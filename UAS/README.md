@@ -1,0 +1,143 @@
+# Sistem Reservasi Perjalanan
+
+## Deskripsi
+
+Program Java berbasis console untuk katalog paket perjalanan, reservasi perjalanan, pembayaran simulasi, pembatalan reservasi yang belum dibayar, notifikasi, dan bukti pembayaran.
+
+### Alur bisnis
+
+1. **Melihat katalog:** menampilkan paket wisata dan transportasi dari koleksi katalog.
+2. **Membuat reservasi:** pelanggan memilih satu atau beberapa paket beserta jumlahnya; sistem menghitung total dan membuat reservasi berstatus `MENUNGGU_PEMBAYARAN`.
+3. **Membayar reservasi:** salah satu strategi Transfer Bank, E-Wallet, atau QRIS memproses pembayaran simulasi; reservasi menjadi `LUNAS` dan bukti dapat dicetak.
+4. **Membatalkan reservasi:** reservasi yang belum dibayar dapat dibatalkan. Reservasi lunas atau yang telah dibatalkan tidak dapat diproses kembali.
+
+Pembayaran bersifat simulasi lokal; program tidak terhubung ke bank, QRIS, atau dompet elektronik sungguhan.
+
+## Desain dan konsep OOP
+
+- `PaketPerjalanan` adalah abstract class. `PaketWisata` menghitung harga per peserta, sedangkan `PaketTransportasi` menghitung jarak dikali tarif per kilometer. Pemanggilan `hitungHarga` pada referensi superclass menunjukkan dynamic dispatch.
+- `MetodePembayaran` dan `Notifikasi` adalah interface. Tiga metode pembayaran menerapkan strategi pemrosesan masing-masing; layanan menerima interface, bukan mengunci implementasi.
+- Enkapsulasi diterapkan melalui field `private`, validasi konstruktor, dan koleksi yang dikembalikan sebagai salinan tak dapat diubah.
+- Relasi: katalog mengagregasi paket; reservasi berkomposisi dari item reservasi; item merujuk paket katalog; reservasi berasosiasi dengan pelanggan; layanan bergantung pada katalog, pembayaran, dan notifikasi.
+- **Strategy pattern** diterapkan pada `MetodePembayaran`: strategi dapat diganti saat pemanggilan `bayar` tanpa mengubah proses reservasi.
+- Diagram class lengkap :
+
+```mermaid
+classDiagram
+    class PaketPerjalanan {
+        <<abstract>>
+        -String kode
+        -String nama
+        +hitungHarga(int) BigDecimal
+        #getHargaPerUnit() BigDecimal*
+        +getDetail() String*
+    }
+    class PaketWisata {
+        -String destinasi
+        -int durasiHari
+        -BigDecimal hargaPerOrang
+    }
+    class PaketTransportasi {
+        -String asal
+        -String tujuan
+        -BigDecimal jarakKm
+        -BigDecimal tarifPerKm
+    }
+    class Pelanggan {
+        -String id
+        -String nama
+        -String kontak
+    }
+    class KatalogPaket {
+        -Map~String,PaketPerjalanan~ paket
+        +getSemuaPaket() List
+        +cariPaket(String) PaketPerjalanan
+    }
+    class ItemReservasi {
+        -PaketPerjalanan paket
+        -int jumlah
+        +getSubtotal() BigDecimal
+    }
+    class Reservasi {
+        -String kode
+        -Pelanggan pelanggan
+        -List~ItemReservasi~ item
+        -StatusReservasi status
+        -HasilPembayaran pembayaran
+        +getTotal() BigDecimal
+        +tandaiLunas(HasilPembayaran) void
+        +batalkan() void
+        +cetakBukti() String
+    }
+    class StatusReservasi {
+        <<enumeration>>
+        MENUNGGU_PEMBAYARAN
+        LUNAS
+        DIBATALKAN
+    }
+    class MetodePembayaran {
+        <<interface>>
+        +prosesPembayaran(String, BigDecimal) HasilPembayaran
+        +getNamaMetode() String
+    }
+    class TransferBank
+    class EWallet
+    class QRIS
+    class HasilPembayaran {
+        -String kodeTransaksi
+        -String metode
+        -BigDecimal jumlah
+        -String keterangan
+    }
+    class Notifikasi {
+        <<interface>>
+        +kirim(Pelanggan, String) void
+    }
+    class NotifikasiConsole
+    class LayananPemesanan {
+        -KatalogPaket katalog
+        -Notifikasi notifikasi
+        -Map~String,Reservasi~ reservasi
+        +buatReservasi(Pelanggan, Map) Reservasi
+        +bayar(String, MetodePembayaran) HasilPembayaran
+        +batalkan(String) void
+    }
+    class Main
+    class TestPemesanan
+
+    PaketPerjalanan <|-- PaketWisata
+    PaketPerjalanan <|-- PaketTransportasi
+    MetodePembayaran <|.. TransferBank
+    MetodePembayaran <|.. EWallet
+    MetodePembayaran <|.. QRIS
+    Notifikasi <|.. NotifikasiConsole
+    KatalogPaket o-- "0..*" PaketPerjalanan : agregasi
+    Reservasi *-- "1..*" ItemReservasi : komposisi
+    ItemReservasi --> "1" PaketPerjalanan : asosiasi
+    Reservasi --> "1" Pelanggan : asosiasi
+    Reservasi --> "0..1" HasilPembayaran
+    Reservasi --> StatusReservasi
+    LayananPemesanan --> KatalogPaket : dependency
+    LayananPemesanan --> Notifikasi : dependency
+    LayananPemesanan --> MetodePembayaran : dependency
+    LayananPemesanan o-- "0..*" Reservasi : agregasi
+    Main ..> LayananPemesanan
+    TestPemesanan ..> LayananPemesanan
+```
+
+## Menjalankan
+
+Gunakan JDK 17 atau lebih baru. Dari folder `UAS/`:
+
+```bash
+mkdir -p out
+javac -d out *.java
+java -cp out Main
+java -cp out TestPemesanan
+```
+
+`Main` mendemonstrasikan katalog, pembuatan reservasi, pembayaran QRIS, pencetakan bukti, dan pembatalan reservasi lain. `TestPemesanan` menjalankan pemeriksaan otomatis tanpa dependency tambahan.
+
+## Ringkasan pengujian
+
+Test memeriksa katalog dan pencarian paket, perhitungan harga kedua jenis paket, total multi-item, seluruh tiga metode pembayaran, status dan bukti transaksi, pembatalan, serta penolakan jumlah nol, kode tidak dikenal, dan perubahan status yang tidak valid. Test juga memastikan strategi pembayaran tidak dipanggil untuk reservasi batal. Output sukses: `Lulus: 22 pemeriksaan.`
