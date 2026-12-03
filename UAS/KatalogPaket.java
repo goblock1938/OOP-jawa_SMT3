@@ -1,33 +1,38 @@
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 public class KatalogPaket {
-    private final Map<String, PaketPerjalanan> paket;
+    private final PaketPerjalanan[] paket;
 
-    public KatalogPaket(List<PaketPerjalanan> daftarPaket) {
-        if (daftarPaket == null || daftarPaket.isEmpty()) {
+    public KatalogPaket(PaketPerjalanan[] daftarPaket) {
+        if (daftarPaket == null || daftarPaket.length == 0) {
             throw new IllegalArgumentException("Katalog harus berisi paket");
         }
-        Map<String, PaketPerjalanan> data = new LinkedHashMap<>();
-        for (PaketPerjalanan item : daftarPaket) {
-            if (item == null || data.putIfAbsent(item.getKode(), item) != null) {
+        paket = daftarPaket.clone();
+        for (int i = 0; i < paket.length; i++) {
+            PaketPerjalanan item = paket[i];
+            if (item == null || cariSebelumnya(i, item.getKode())) {
                 throw new IllegalArgumentException("Paket null atau kode paket duplikat");
             }
         }
-        paket = Collections.unmodifiableMap(data);
     }
 
-    public List<PaketPerjalanan> getSemuaPaket() {
-        return List.copyOf(paket.values());
+    public PaketPerjalanan[] getSemuaPaket() {
+        return paket.clone();
     }
 
     public PaketPerjalanan cariPaket(String kode) {
-        PaketPerjalanan hasil = paket.get(kode);
-        if (hasil == null) {
-            throw new IllegalArgumentException("Paket tidak ditemukan: " + kode);
+        for (PaketPerjalanan item : paket) {
+            if (item.getKode().equals(kode)) {
+                return item;
+            }
         }
-        return hasil;
+        throw new IllegalArgumentException("Paket tidak ditemukan: " + kode);
+    }
+
+    private boolean cariSebelumnya(int batas, String kode) {
+        for (int i = 0; i < batas; i++) {
+            if (paket[i].getKode().equals(kode)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

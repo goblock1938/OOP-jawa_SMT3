@@ -1,31 +1,28 @@
 import java.math.BigDecimal;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 public class TestPemesanan {
     private static int jumlahTes;
 
     public static void main(String[] args) {
-        KatalogPaket katalog = new KatalogPaket(List.of(
+        KatalogPaket katalog = new KatalogPaket(new PaketPerjalanan[] {
                 new PaketWisata("WIS-001", "Bromo Sunrise", "Gunung Bromo", 2,
                         new BigDecimal("750000")),
                 new PaketTransportasi("TRP-001", "Surabaya-Malang", "Surabaya", "Malang",
-                        new BigDecimal("90"), new BigDecimal("5000"))));
+                        new BigDecimal("90"), new BigDecimal("5000"))});
         LayananPemesanan layanan = new LayananPemesanan(katalog, (pelanggan, pesan) -> {});
         Pelanggan pelanggan = new Pelanggan("PLG-001", "Ayu", "ayu@example.com");
-        Map<String, Integer> pilihan = new LinkedHashMap<>();
-        pilihan.put("WIS-001", 2);
-        pilihan.put("TRP-001", 1);
+        PilihanPaket[] pilihan = {
+                new PilihanPaket("WIS-001", 2),
+                new PilihanPaket("TRP-001", 1)};
 
-        periksa(layanan.lihatKatalog().size() == 2, "Katalog mengembalikan seluruh paket");
+        periksa(layanan.lihatKatalog().length == 2, "Katalog mengembalikan seluruh paket");
         periksa(katalog.cariPaket("WIS-001") instanceof PaketWisata,
                 "Dynamic dispatch memilih implementasi paket wisata");
         periksa(katalog.cariPaket("TRP-001").hitungHarga(1).compareTo(new BigDecimal("450000")) == 0,
                 "Dynamic dispatch menghitung transportasi berdasarkan jarak dan tarif");
 
-        List<MetodePembayaran> metode = List.of(
-                new TransferBank(), new EWallet(), new QRIS());
+        MetodePembayaran[] metode = {
+                new TransferBank(), new EWallet(), new QRIS()};
         for (MetodePembayaran pilihanPembayaran : metode) {
             Reservasi reservasi = layanan.buatReservasi(pelanggan, pilihan);
             periksa(reservasi.getTotal().compareTo(new BigDecimal("1950000")) == 0,
@@ -39,7 +36,8 @@ public class TestPemesanan {
                     "Bukti menampilkan metode pembayaran");
         }
 
-        Reservasi pending = layanan.buatReservasi(pelanggan, Map.of("WIS-001", 1));
+        Reservasi pending = layanan.buatReservasi(
+                pelanggan, new PilihanPaket[] {new PilihanPaket("WIS-001", 1)});
         layanan.batalkan(pending.getKode());
         periksa(pending.getStatus() == StatusReservasi.DIBATALKAN,
                 "Reservasi menunggu dapat dibatalkan");
@@ -61,9 +59,13 @@ public class TestPemesanan {
         periksa(!pembayaranDipanggil[0], "Pembayaran tidak boleh diproses untuk reservasi batal");
         Reservasi lunas = layanan.cariReservasi("RSV-001");
         harapkanGagal(lunas::batalkan, IllegalStateException.class);
-        harapkanGagal(() -> layanan.buatReservasi(pelanggan, Map.of("WIS-001", 0)),
+        harapkanGagal(() -> new PilihanPaket("WIS-001", 0), IllegalArgumentException.class);
+        harapkanGagal(() -> layanan.buatReservasi(pelanggan,
+                        new PilihanPaket[] {
+                                new PilihanPaket("WIS-001", 1), new PilihanPaket("WIS-001", 2)}),
                 IllegalArgumentException.class);
-        harapkanGagal(() -> layanan.buatReservasi(pelanggan, Map.of("KODE-SALAH", 1)),
+        harapkanGagal(() -> layanan.buatReservasi(pelanggan,
+                        new PilihanPaket[] {new PilihanPaket("KODE-SALAH", 1)}),
                 IllegalArgumentException.class);
         harapkanGagal(() -> katalog.cariPaket("KODE-SALAH"), IllegalArgumentException.class);
 

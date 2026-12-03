@@ -17,7 +17,9 @@ Pembayaran bersifat simulasi lokal; program tidak terhubung ke bank, QRIS, atau 
 
 - `PaketPerjalanan` adalah abstract class. `PaketWisata` menghitung harga per peserta, sedangkan `PaketTransportasi` menghitung jarak dikali tarif per kilometer. Pemanggilan `hitungHarga` pada referensi superclass menunjukkan dynamic dispatch.
 - `MetodePembayaran` dan `Notifikasi` adalah interface. Tiga metode pembayaran menerapkan strategi pemrosesan masing-masing; layanan menerima interface, bukan mengunci implementasi.
-- Enkapsulasi diterapkan melalui field `private`, validasi konstruktor, dan koleksi yang dikembalikan sebagai salinan tak dapat diubah.
+- Enkapsulasi diterapkan melalui field `private`, validasi konstruktor, dan getter array yang mengembalikan salinan array internal.
+- Paket, item reservasi, dan riwayat reservasi disimpan dalam array Java (`Tipe[]`). Setiap pilihan pemesanan dibuat sebagai objek `PilihanPaket` yang menyimpan kode paket dan jumlahnya; pencarian berdasarkan kode dilakukan dengan perulangan sederhana.
+- Panjang array tidak berubah setelah dibuat. Saat reservasi baru ditambahkan, layanan membuat array baru yang lebih besar dengan `Arrays.copyOf`, lalu menaruh reservasi baru di elemen terakhir. Getter array mengembalikan salinan agar pemanggil tidak dapat mengganti isi array milik sistem.
 - Relasi: katalog mengagregasi paket; reservasi berkomposisi dari item reservasi; item merujuk paket katalog; reservasi berasosiasi dengan pelanggan; layanan bergantung pada katalog, pembayaran, dan notifikasi.
 - **Strategy pattern** diterapkan pada `MetodePembayaran`: strategi dapat diganti saat pemanggilan `bayar` tanpa mengubah proses reservasi.
 - Diagram class lengkap :
@@ -49,9 +51,13 @@ classDiagram
         -String kontak
     }
     class KatalogPaket {
-        -Map~String,PaketPerjalanan~ paket
-        +getSemuaPaket() List
+        -PaketPerjalanan[] paket
+        +getSemuaPaket() PaketPerjalanan[]
         +cariPaket(String) PaketPerjalanan
+    }
+    class PilihanPaket {
+        -String kodePaket
+        -int jumlah
     }
     class ItemReservasi {
         -PaketPerjalanan paket
@@ -61,7 +67,7 @@ classDiagram
     class Reservasi {
         -String kode
         -Pelanggan pelanggan
-        -List~ItemReservasi~ item
+        -ItemReservasi[] item
         -StatusReservasi status
         -HasilPembayaran pembayaran
         +getTotal() BigDecimal
@@ -97,8 +103,8 @@ classDiagram
     class LayananPemesanan {
         -KatalogPaket katalog
         -Notifikasi notifikasi
-        -Map~String,Reservasi~ reservasi
-        +buatReservasi(Pelanggan, Map) Reservasi
+        -Reservasi[] reservasi
+        +buatReservasi(Pelanggan, PilihanPaket[]) Reservasi
         +bayar(String, MetodePembayaran) HasilPembayaran
         +batalkan(String) void
     }
@@ -112,6 +118,7 @@ classDiagram
     MetodePembayaran <|.. QRIS
     Notifikasi <|.. NotifikasiConsole
     KatalogPaket o-- "0..*" PaketPerjalanan : agregasi
+    LayananPemesanan ..> PilihanPaket : menerima pilihan
     Reservasi *-- "1..*" ItemReservasi : komposisi
     ItemReservasi --> "1" PaketPerjalanan : asosiasi
     Reservasi --> "1" Pelanggan : asosiasi
@@ -140,4 +147,4 @@ java -cp out TestPemesanan
 
 ## Ringkasan pengujian
 
-Test memeriksa katalog dan pencarian paket, perhitungan harga kedua jenis paket, total multi-item, seluruh tiga metode pembayaran, status dan bukti transaksi, pembatalan, serta penolakan jumlah nol, kode tidak dikenal, dan perubahan status yang tidak valid. Test juga memastikan strategi pembayaran tidak dipanggil untuk reservasi batal. Output sukses: `Lulus: 22 pemeriksaan.`
+Test memeriksa katalog dan pencarian paket, perhitungan harga kedua jenis paket, total multi-item, seluruh tiga metode pembayaran, status dan bukti transaksi, pembatalan, serta penolakan jumlah nol, kode tidak dikenal, pilihan paket ganda, dan perubahan status yang tidak valid. Test juga memastikan strategi pembayaran tidak dipanggil untuk reservasi batal. Output sukses: `Lulus: 23 pemeriksaan.`

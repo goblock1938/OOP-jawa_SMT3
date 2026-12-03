@@ -1,3 +1,3 @@
 public interface Notifikasi {
-    void kirim(Pelanggan pelanggan, String pesan);
+  void kirim(Pelanggan pelanggan, String pesan);
 }

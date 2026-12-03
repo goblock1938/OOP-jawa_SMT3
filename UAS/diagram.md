@@ -25,9 +25,13 @@ classDiagram
         -String kontak
     }
     class KatalogPaket {
-        -Map~String,PaketPerjalanan~ paket
-        +getSemuaPaket() List
+        -PaketPerjalanan[] paket
+        +getSemuaPaket() PaketPerjalanan[]
         +cariPaket(String) PaketPerjalanan
+    }
+    class PilihanPaket {
+        -String kodePaket
+        -int jumlah
     }
     class ItemReservasi {
         -PaketPerjalanan paket
@@ -37,7 +41,7 @@ classDiagram
     class Reservasi {
         -String kode
         -Pelanggan pelanggan
-        -List~ItemReservasi~ item
+        -ItemReservasi[] item
         -StatusReservasi status
         -HasilPembayaran pembayaran
         +getTotal() BigDecimal
@@ -73,8 +77,8 @@ classDiagram
     class LayananPemesanan {
         -KatalogPaket katalog
         -Notifikasi notifikasi
-        -Map~String,Reservasi~ reservasi
-        +buatReservasi(Pelanggan, Map) Reservasi
+        -Reservasi[] reservasi
+        +buatReservasi(Pelanggan, PilihanPaket[]) Reservasi
         +bayar(String, MetodePembayaran) HasilPembayaran
         +batalkan(String) void
     }
@@ -88,6 +92,7 @@ classDiagram
     MetodePembayaran <|.. QRIS
     Notifikasi <|.. NotifikasiConsole
     KatalogPaket o-- "0..*" PaketPerjalanan : agregasi
+    LayananPemesanan ..> PilihanPaket : menerima pilihan
     Reservasi *-- "1..*" ItemReservasi : komposisi
     ItemReservasi --> "1" PaketPerjalanan : asosiasi
     Reservasi --> "1" Pelanggan : asosiasi

@@ -1,5 +1,5 @@
 public enum StatusReservasi {
-    MENUNGGU_PEMBAYARAN,
-    LUNAS,
-    DIBATALKAN
+  MENUNGGU_PEMBAYARAN,
+  LUNAS,
+  DIBATALKAN
 }
