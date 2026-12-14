@@ -13,9 +13,8 @@ public class Main {
     Pelanggan pelanggan = new Pelanggan("PLG-001", "Ayu", "ayu@example.com");
 
     System.out.println("=== KATALOG PAKET ===");
-    for (PaketPerjalanan paket : layanan.lihatKatalog()) {
+    for (PaketPerjalanan paket : layanan.lihatKatalog())
       System.out.println(paket);
-    }
 
     PilihanPaket[] pilihan = {
         new PilihanPaket("WIS-001", 2),
@@ -29,8 +28,8 @@ public class Main {
         pelanggan, new PilihanPaket[] { new PilihanPaket("WIS-002", 1) });
     layanan.batalkan(dibatalkan.getKode());
     System.out.println("\n=== RIWAYAT RESERVASI ===");
-    for (Reservasi item : layanan.getSemuaReservasi()) {
+    for (Reservasi item : layanan.getSemuaReservasi())
       System.out.println(item.getKode() + " | " + item.getStatus());
-    }
+
   }
 }

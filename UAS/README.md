@@ -148,3 +148,22 @@ java -cp out TestPemesanan
 ## Ringkasan pengujian
 
 Test memeriksa katalog dan pencarian paket, perhitungan harga kedua jenis paket, total multi-item, seluruh tiga metode pembayaran, status dan bukti transaksi, pembatalan, serta penolakan jumlah nol, kode tidak dikenal, pilihan paket ganda, dan perubahan status yang tidak valid. Test juga memastikan strategi pembayaran tidak dipanggil untuk reservasi batal. Output sukses: `Lulus: 23 pemeriksaan.`
+
+## Checklist persyaratan UAS
+
+| No. | Persyaratan | Bukti pada proyek |
+|---:|---|---|
+| 1 | Domain aplikasi | Sistem reservasi paket perjalanan (wisata dan transportasi), dijelaskan pada bagian Deskripsi. |
+| 2 | Minimal 10 class | Ada 19 file Java dengan satu tipe utama per file: 16 class, 2 interface, dan 1 enum. |
+| 3 | Minimal 3 alur bisnis | Katalog, pembuatan reservasi, pembayaran, dan pembatalan dijelaskan di bagian Alur bisnis serta didemonstrasikan oleh `Main.java`. |
+| 4 | Encapsulation | Atribut data memakai `private`; konstruktor memvalidasi data. Array yang diterima/disediakan disalin agar isi internal tidak dapat diubah dari luar. |
+| 5 | Inheritance | `PaketWisata` dan `PaketTransportasi` mewarisi `PaketPerjalanan`. |
+| 6 | Abstract class | `PaketPerjalanan` mendefinisikan perilaku abstrak `getHargaPerUnit()` dan `getDetail()`. |
+| 7 | Minimal 2 interface | `MetodePembayaran` dan `Notifikasi`, dengan implementasi konkret di class masing-masing. |
+| 8 | Polymorphism / dynamic dispatch | `TestPemesanan.java` memanggil `hitungHarga()` pada hasil `cariPaket()` yang bertipe referensi `PaketPerjalanan`; implementasi subclass menentukan harga saat runtime. Pemanggilan `prosesPembayaran()` melalui `MetodePembayaran` juga diuji untuk ketiga metode. |
+| 9 | Relationship | Hubungan inheritance, dependency, association, aggregation, dan composition ditunjukkan pada [`diagram.md`](diagram.md). |
+| 10 | Array / collection | `PaketPerjalanan[]`, `ItemReservasi[]`, `PilihanPaket[]`, `MetodePembayaran[]`, dan `Reservasi[]` menyimpan kelompok objek; tidak menggunakan `List` atau `Map`. |
+| 11 | Design pattern | Strategy diterapkan lewat interface `MetodePembayaran`; implementasi pembayaran dapat dipilih saat pemanggilan `bayar()`. |
+| 12 | UML class diagram | Diagram class tersedia di [`diagram.md`](diagram.md) dan disertakan di bagian desain dokumen ini. |
+| 13 | Implementasi Java dapat dijalankan | Perintah compile dan run tersedia di bagian Menjalankan; telah diuji dengan `javac -Xlint:all`, `Main`, dan `TestPemesanan`. |
+| 14 | Dokumentasi | README ini memuat deskripsi, alur bisnis, desain OOP, diagram, cara menjalankan, pengujian, dan checklist; test ada di `TestPemesanan.java`. |

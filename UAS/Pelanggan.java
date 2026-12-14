@@ -5,9 +5,9 @@ public class Pelanggan {
 
   public Pelanggan(String id, String nama, String kontak) {
     if (id == null || id.isBlank() || nama == null || nama.isBlank()
-        || kontak == null || kontak.isBlank()) {
+        || kontak == null || kontak.isBlank())
       throw new IllegalArgumentException("ID, nama, dan kontak pelanggan wajib diisi");
-    }
+
     this.id = id;
     this.nama = nama;
     this.kontak = kontak;

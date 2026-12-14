@@ -10,9 +10,9 @@ public class HasilPembayaran {
     if (kodeTransaksi == null || kodeTransaksi.isBlank()
         || metode == null || metode.isBlank()
         || jumlah == null || jumlah.signum() <= 0
-        || keterangan == null || keterangan.isBlank()) {
+        || keterangan == null || keterangan.isBlank())
       throw new IllegalArgumentException("Data pembayaran tidak valid");
-    }
+
     this.kodeTransaksi = kodeTransaksi;
     this.metode = metode;
     this.jumlah = jumlah;

@@ -12,9 +12,9 @@ public class PaketTransportasi extends PaketPerjalanan {
     super(kode, nama);
     if (asal == null || asal.isBlank() || tujuan == null || tujuan.isBlank()
         || jarakKm == null || jarakKm.signum() <= 0
-        || tarifPerKm == null || tarifPerKm.signum() <= 0) {
+        || tarifPerKm == null || tarifPerKm.signum() <= 0)
       throw new IllegalArgumentException("Detail paket transportasi tidak valid");
-    }
+
     this.asal = asal;
     this.tujuan = tujuan;
     this.jarakKm = jarakKm;

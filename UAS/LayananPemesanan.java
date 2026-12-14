@@ -18,18 +18,21 @@ public class LayananPemesanan {
 
   public Reservasi buatReservasi(Pelanggan pelanggan, PilihanPaket[] pilihan) {
     Objects.requireNonNull(pelanggan, "Pelanggan wajib diisi");
-    if (pilihan == null || pilihan.length == 0) {
+
+    if (pilihan == null || pilihan.length == 0)
       throw new IllegalArgumentException("Pilih minimal satu paket");
-    }
+
     ItemReservasi[] item = new ItemReservasi[pilihan.length];
+
     for (int i = 0; i < pilihan.length; i++) {
       PilihanPaket pilihanPaket = pilihan[i];
-      if (pilihanPaket == null) {
+
+      if (pilihanPaket == null)
         throw new IllegalArgumentException("Pilihan paket tidak boleh null");
-      }
-      if (sudahDipilihSebelumnya(pilihan, i, pilihanPaket.getKodePaket())) {
+
+      if (sudahDipilihSebelumnya(pilihan, i, pilihanPaket.getKodePaket()))
         throw new IllegalArgumentException("Kode paket tidak boleh dipilih lebih dari sekali");
-      }
+
       item[i] = new ItemReservasi(
           katalog.cariPaket(pilihanPaket.getKodePaket()), pilihanPaket.getJumlah());
     }
@@ -45,10 +48,10 @@ public class LayananPemesanan {
   public HasilPembayaran bayar(String kodeReservasi, MetodePembayaran metode) {
     Reservasi target = cariReservasi(kodeReservasi);
     Objects.requireNonNull(metode, "Metode pembayaran wajib dipilih");
-    if (target.getStatus() != StatusReservasi.MENUNGGU_PEMBAYARAN) {
+    if (target.getStatus() != StatusReservasi.MENUNGGU_PEMBAYARAN)
       throw new IllegalStateException("Reservasi " + kodeReservasi
           + " berstatus " + target.getStatus());
-    }
+
     HasilPembayaran hasil = metode.prosesPembayaran(kodeReservasi, target.getTotal());
     target.tandaiLunas(hasil);
     notifikasi.kirim(target.getPelanggan(),
@@ -64,9 +67,9 @@ public class LayananPemesanan {
 
   public Reservasi cariReservasi(String kodeReservasi) {
     for (Reservasi item : reservasi) {
-      if (item.getKode().equals(kodeReservasi)) {
+      if (item.getKode().equals(kodeReservasi))
         return item;
-      }
+
     }
     throw new IllegalArgumentException("Reservasi tidak ditemukan: " + kodeReservasi);
   }
@@ -77,9 +80,9 @@ public class LayananPemesanan {
 
   private boolean sudahDipilihSebelumnya(PilihanPaket[] pilihan, int batas, String kodePaket) {
     for (int i = 0; i < batas; i++) {
-      if (pilihan[i] != null && pilihan[i].getKodePaket().equals(kodePaket)) {
+      if (pilihan[i] != null && pilihan[i].getKodePaket().equals(kodePaket))
         return true;
-      }
+
     }
     return false;
   }

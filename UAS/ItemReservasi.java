@@ -5,9 +5,9 @@ public class ItemReservasi {
   private final int jumlah;
 
   public ItemReservasi(PaketPerjalanan paket, int jumlah) {
-    if (paket == null || jumlah <= 0) {
+    if (paket == null || jumlah <= 0)
       throw new IllegalArgumentException("Paket wajib dipilih dan jumlah harus positif");
-    }
+
     this.paket = paket;
     this.jumlah = jumlah;
   }

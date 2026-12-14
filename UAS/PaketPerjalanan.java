@@ -5,9 +5,9 @@ public abstract class PaketPerjalanan {
   private final String nama;
 
   protected PaketPerjalanan(String kode, String nama) {
-    if (kode == null || kode.isBlank() || nama == null || nama.isBlank()) {
+    if (kode == null || kode.isBlank() || nama == null || nama.isBlank())
       throw new IllegalArgumentException("Kode dan nama paket wajib diisi");
-    }
+
     this.kode = kode;
     this.nama = nama;
   }
@@ -21,9 +21,9 @@ public abstract class PaketPerjalanan {
   }
 
   public final BigDecimal hitungHarga(int jumlah) {
-    if (jumlah <= 0) {
+    if (jumlah <= 0)
       throw new IllegalArgumentException("Jumlah harus lebih dari nol");
-    }
+
     return getHargaPerUnit().multiply(BigDecimal.valueOf(jumlah));
   }
 

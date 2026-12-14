@@ -8,9 +8,10 @@ public class Reservasi {
   private HasilPembayaran pembayaran;
 
   public Reservasi(String kode, Pelanggan pelanggan, ItemReservasi[] item) {
-    if (kode == null || kode.isBlank() || pelanggan == null || item == null || item.length == 0) {
+
+    if (kode == null || kode.isBlank() || pelanggan == null || item == null || item.length == 0)
       throw new IllegalArgumentException("Data reservasi tidak lengkap");
-    }
+
     this.kode = kode;
     this.pelanggan = pelanggan;
     this.item = item.clone();
@@ -39,17 +40,18 @@ public class Reservasi {
 
   public BigDecimal getTotal() {
     BigDecimal total = BigDecimal.ZERO;
-    for (ItemReservasi detail : item) {
+
+    for (ItemReservasi detail : item)
       total = total.add(detail.getSubtotal());
-    }
+
     return total;
   }
 
   public void tandaiLunas(HasilPembayaran hasil) {
     pastikanMenungguPembayaran();
-    if (hasil == null || hasil.getJumlah().compareTo(getTotal()) != 0) {
+    if (hasil == null || hasil.getJumlah().compareTo(getTotal()) != 0)
       throw new IllegalArgumentException("Hasil pembayaran tidak sesuai total reservasi");
-    }
+
     pembayaran = hasil;
     status = StatusReservasi.LUNAS;
   }
@@ -60,15 +62,14 @@ public class Reservasi {
   }
 
   private void pastikanMenungguPembayaran() {
-    if (status != StatusReservasi.MENUNGGU_PEMBAYARAN) {
+    if (status != StatusReservasi.MENUNGGU_PEMBAYARAN)
       throw new IllegalStateException("Reservasi " + kode + " berstatus " + status);
-    }
   }
 
   public String cetakBukti() {
-    if (status != StatusReservasi.LUNAS) {
+    if (status != StatusReservasi.LUNAS)
       throw new IllegalStateException("Bukti pembayaran hanya tersedia untuk reservasi lunas");
-    }
+
     return "=== BUKTI RESERVASI ===\n"
         + "Kode: " + kode + "\n"
         + "Pelanggan: " + pelanggan.getNama() + "\n"
